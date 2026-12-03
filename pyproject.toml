@@ -9,10 +9,21 @@ dependencies = [
     "pyqt6>=6.10.0",
 ]
 
+[project.scripts]
+test = "test_runner:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [dependency-groups]
 dev = [
     "ipdb>=0.13.13",
 ]
+
+[tool.setuptools]
+packages = ["Bots", "Bots.libs"]
+py-modules = ["test_runner"]
 
 [tool.pyright]
 typeCheckingMode = "off"
