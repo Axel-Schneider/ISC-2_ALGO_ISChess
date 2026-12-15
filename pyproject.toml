@@ -19,6 +19,7 @@ build-backend = "setuptools.build_meta"
 [dependency-groups]
 dev = [
     "ipdb>=0.13.13",
+    "pytest>=9.2.0",
 ]
 
 [tool.setuptools]
@@ -27,3 +28,7 @@ py-modules = ["test_runner"]
 
 [tool.pyright]
 typeCheckingMode = "off"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
