@@ -1,10 +1,15 @@
 import numpy as np
 import pytest
 
-from Bots.LC_evaluation import WIN_SCORE, evaluate
+from Bots.LC_libs import LC_evaluation
+from Bots.LC_libs.LC_evaluation import WIN_SCORE
 
 WHITE = "0w0"
 BLACK = "1b2"
+
+
+def evaluate(board, player_sequence):
+    return LC_evaluation.evaluate(board, player_sequence, {}, {})
 
 START = """
 rw,nw,bw,kw,qw,bw,nw,rw

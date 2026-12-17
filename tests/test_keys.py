@@ -1,6 +1,6 @@
 import unittest
 
-from Bots.libs import keys
+from Bots.LC_libs import keys
 
 
 class KeysTests(unittest.TestCase):

@@ -1,7 +1,8 @@
 import unittest
 from unittest.mock import patch
 
-from Bots.libs.MoveGenerator import MoveGenerator
+from Bots.LC_libs.MoveGenerator import MoveGenerator
+from Bots.LC_libs.LC_search import search
 
 
 class MoveGeneratorTests(unittest.TestCase):
@@ -36,29 +37,31 @@ class MoveGeneratorTests(unittest.TestCase):
                     move_method.assert_called_once_with("w", self.board, 2, 5)
                 self.board[5][2] = ""
 
-    def test_white_pawn_moves_one_or_two_squares_from_start(self):
-        self.place(1, 4, "pw")
-        self.assertEqual(self.moves(1, 4), {(4, 2), (4, 3)})
-
-    def test_pawn_moves_one_square_when_blocked_from_double_move(self):
-        self.place(1, 4, "pw")
-        self.place(3, 4, "rb")
-        self.assertEqual(self.moves(1, 4), {(2, 4)})
+    def test_white_pawn_moves_one_square_from_start(self):
+        self.place(4, 1, "pw")
+        self.assertEqual(self.moves(4, 1), {(2, 4)})
 
     def test_pawn_cannot_move_forward_into_occupied_square(self):
-        self.place(2, 4, "pw")
-        self.place(3, 4, "rb")
-        self.assertEqual(self.moves(2, 4), set())
+        self.place(4, 2, "pw")
+        self.place(4, 3, "rb")
+        self.assertEqual(self.moves(4, 2), set())
 
     def test_pawn_captures_enemies_but_not_teammates(self):
-        self.place(3, 4, "pw")
-        self.place(4, 3, "rb")
-        self.place(4, 5, "rw")
-        self.assertEqual(self.moves(3, 4), {(3, 4), (4, 4)})
+        self.place(4, 3, "pw")
+        self.place(3, 4, "rb")
+        self.place(5, 4, "rw")
+        self.assertEqual(self.moves(4, 3), {(4, 3), (4, 4)})
 
     def test_black_pawn_moves_toward_lower_rows(self):
-        self.place(6, 4, "pb")
-        self.assertEqual(self.moves(6, 4, player="b"), {(4, 5), (4, 4)})
+        self.place(4, 6, "pb")
+        self.assertEqual(self.moves(4, 6, player="b"), {(5, 4)})
+
+    def test_search_moves_pawns_toward_increasing_rows_for_both_players(self):
+        for sequence in ("0w0", "1b2"):
+            with self.subTest(sequence=sequence):
+                self.setUp()
+                self.place(4, 1, "p" + sequence[1])
+                self.assertEqual(search(self.board, sequence, 1), ((1, 4), (2, 4)))
 
     def test_knight_moves_to_unoccupied_and_enemy_squares(self):
         self.place(3, 3, "nw")
@@ -76,7 +79,7 @@ class MoveGeneratorTests(unittest.TestCase):
                 (5, 2),
                 (5, 4),
             }
-            - {(1, 2)},
+            - {(2, 1)},
         )
 
     def test_knight_does_not_wrap_at_board_edges(self):
@@ -115,7 +118,7 @@ class MoveGeneratorTests(unittest.TestCase):
         } | {
             (3, col) for col in range(8) if col != 3
         }
-        expected -= {(0, 3), (3, 0), (6, 3), (7, 3)}
+        expected -= {(0, 3), (1, 3), (3, 0), (6, 3), (7, 3)}
         self.assertEqual(self.moves(3, 3), expected)
 
     def test_queen_combines_bishop_and_rook_moves(self):
@@ -131,7 +134,7 @@ class MoveGeneratorTests(unittest.TestCase):
             {
                 (2, 2),
                 (2, 4),
-                (3, 2),
+                (2, 3),
                 (3, 4),
                 (4, 2),
                 (4, 3),

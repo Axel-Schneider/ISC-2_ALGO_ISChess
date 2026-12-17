@@ -1,11 +1,19 @@
-WIN_SCORE = 1000000.0
+from .MoveGenerator import MoveGenerator
+from .keys import *
 
+WIN_SCORE = 1000000.0
 PIECE_VALUES = {"p": 1, "n": 3, "b": 3, "r": 5, "q": 9}
 
+mg = MoveGenerator()
 
-def evaluate(board, player_sequence):
-    my_color = player_sequence[1]
-    score = 0
+def evaluate(board, player_sequence, my_moves, en_moves):
+    # The search passes a color directly; older callers pass a player
+    # sequence whose second character is the color.
+    my_color = player_sequence if len(player_sequence) == 1 else player_sequence[1]
+    nb_moves = sum(map(len, my_moves.values()))
+    en_nb_moves = sum(map(len, en_moves.values()))
+
+    score = 0.1 * (nb_moves - en_nb_moves)
     my_king_alive = False
     enemy_king_alive = False
 
