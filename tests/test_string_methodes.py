@@ -1,6 +1,6 @@
 import unittest
 
-from Bots.libs import StringMethodes as sm
+from Bots.LC_libs import StringMethodes as sm
 
 
 class StringMethodesTests(unittest.TestCase):

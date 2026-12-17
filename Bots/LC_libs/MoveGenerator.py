@@ -40,23 +40,22 @@ class MoveGenerator:
     def get_moves(self, current_player, board, row: int, col: int) -> list[tuple[int, int]]:
         return self._generators[board[col][row][0]](current_player, board, row, col)
 
-    def pawn_moves(self, current_player, board, row: int, col: int) -> list[tuple[int, int]]:
+    def pawn_moves(self, current_player, board, x: int, y: int) -> list[tuple[int, int]]:
         direction = 1 if current_player == keys.WHITE else -1
-        start_row = 1 if direction == 1 else 6
+        next_y = y + direction
+        if not 0 <= next_y < len(board):
+            return []
+
+        next_rank = board[next_y]
         result = []
+        if not sm.is_occupated(next_rank[x]):
+            result.append((next_y, x))
 
-        next_row = row + direction
-        if 0 <= next_row < 8 and not sm.is_occupated(board[col][next_row]):
-            result.append((col, next_row))
-            second_row = row + 2 * direction
-            if row == start_row and not sm.is_occupated(board[col][second_row]):
-                result.append((col, second_row))
-
-        for target_col in (col - 1, col + 1):
-            if 0 <= target_col < 8 and 0 <= next_row < 8:
-                target = board[target_col][next_row]
-                if sm.is_occupated(target) and not sm.is_teammate(target, current_player):
-                    result.append((target_col, next_row))
+        for target_x in (x - 1, x + 1):
+            if 0 <= target_x < len(next_rank):
+                target = next_rank[target_x]
+                if len(target) == 2 and target[0] in self._generators and not sm.is_teammate(target, current_player):
+                    result.append((next_y, target_x))
         return result
 
     def knight_moves(self, current_player, board, row: int, col: int) -> list[tuple[int, int]]:
