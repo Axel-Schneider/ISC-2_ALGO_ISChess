@@ -16,45 +16,75 @@ class MoveGenerator:
         return self._generators[board[col][row][0]](current_player, board, row, col)
 
     def pawn_moves(self, current_player, board, row: int, col: int) -> list[tuple[int, int]]:
-        direction: int = 0
-        has_move: bool = True
+        direction = 1 if current_player == keys.WHITE else -1
+        start_row = 1 if direction == 1 else 6
         result = []
-        if(sm.is_teammate(board[col][row], current_player)): 
-            direction = 1
-            has_move = row != 1
-        else: 
-            direction = -1
-            has_move = row != 6
 
         next_row = row + direction
-        if(not sm.is_occupated(board[col][next_row])):
+        if 0 <= next_row < 8 and not sm.is_occupated(board[col][next_row]):
             result.append((col, next_row))
-            
-            if(not has_move):
-                second_row = next_row + direction
-                if(not sm.is_occupated(board[col][second_row])):
-                    result.append((col, second_row))
+            second_row = row + 2 * direction
+            if row == start_row and not sm.is_occupated(board[col][second_row]):
+                result.append((col, second_row))
 
-        right = row + 1
-        left = row - 1
-        if(sm.is_occupated(board[right][next_row]) and not sm.is_teammate(board[right][next_row])):
-            result.append((right, second_row))
-        if(sm.is_occupated(board[left][next_row]) and not sm.is_teammate(board[left][next_row])):
-            result.append((left, second_row))
+        for target_col in (col - 1, col + 1):
+            if 0 <= target_col < 8 and 0 <= next_row < 8:
+                target = board[target_col][next_row]
+                if sm.is_occupated(target) and not sm.is_teammate(target, current_player):
+                    result.append((target_col, next_row))
+        return result
 
 
 
     def knight_moves(self, current_player, board, row: int, col: int) -> list[tuple[int, int]]:
-        pass
+        result = []
+        for dc, dr in ((1, 2), (2, 1), (2, -1), (1, -2),
+                       (-1, -2), (-2, -1), (-2, 1), (-1, 2)):
+            target_col, target_row = col + dc, row + dr
+            if 0 <= target_col < 8 and 0 <= target_row < 8:
+                target = board[target_col][target_row]
+                if not sm.is_occupated(target) or not sm.is_teammate(target, current_player):
+                    result.append((target_col, target_row))
+        return result
 
     def bishop_moves(self, current_player, board, row: int, col: int) -> list[tuple[int, int]]:
-        pass
+        return self._sliding_moves(current_player, board, row, col,
+                                   ((1, 1), (1, -1), (-1, 1), (-1, -1)))
 
     def rook_moves(self, current_player, board, row: int, col: int) -> list[tuple[int, int]]:
-        pass
+        return self._sliding_moves(current_player, board, row, col,
+                                   ((1, 0), (-1, 0), (0, 1), (0, -1)))
 
     def queen_moves(self, current_player, board, row: int, col: int) -> list[tuple[int, int]]:
-        pass
+        return self._sliding_moves(current_player, board, row, col,
+                                   ((1, 1), (1, -1), (-1, 1), (-1, -1),
+                                    (1, 0), (-1, 0), (0, 1), (0, -1)))
 
     def king_moves(self, current_player, board, row: int, col: int) -> list[tuple[int, int]]:
-        pass
+        result = []
+        for dc in (-1, 0, 1):
+            for dr in (-1, 0, 1):
+                if dc == 0 and dr == 0:
+                    continue
+                target_col, target_row = col + dc, row + dr
+                if 0 <= target_col < 8 and 0 <= target_row < 8:
+                    target = board[target_col][target_row]
+                    if not sm.is_occupated(target) or not sm.is_teammate(target, current_player):
+                        result.append((target_col, target_row))
+        return result
+
+    def _sliding_moves(self, current_player, board, row, col, directions):
+        result = []
+        for dc, dr in directions:
+            target_col, target_row = col + dc, row + dr
+            while 0 <= target_col < 8 and 0 <= target_row < 8:
+                target = board[target_col][target_row]
+                if not sm.is_occupated(target):
+                    result.append((target_col, target_row))
+                else:
+                    if not sm.is_teammate(target, current_player):
+                        result.append((target_col, target_row))
+                    break
+                target_col += dc
+                target_row += dr
+        return result
