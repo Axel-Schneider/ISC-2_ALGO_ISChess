@@ -46,4 +46,9 @@ uv run main.py    # launch the game
 ```
 The game must be launched from the repository root, as it loads its files from `Data/`.
 
+Run the unit tests from the repository root with:
+```bash
+uv run test
+```
+
 ![ISC Logo inline (preferred)](https://github.com/LouisMLettry/ISChess/assets/114392644/799c6157-3088-4b0b-be09-ac805a2bd024)
