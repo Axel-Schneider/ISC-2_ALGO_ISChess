@@ -3,6 +3,9 @@ from . import keys
 def is_occupated(str) -> bool:
     return str != ""
 
+def get_team(player_sequance) -> str:
+    return player_sequance[1]
+
 def is_teammate(str, team) -> bool:
     return str[1] == team
 

@@ -4,7 +4,9 @@ PIECE_VALUES = {"p": 1, "n": 3, "b": 3, "r": 5, "q": 9}
 
 
 def evaluate(board, player_sequence):
-    my_color = player_sequence[1]
+    # The search passes a color directly; older callers pass a player
+    # sequence whose second character is the color.
+    my_color = player_sequence if len(player_sequence) == 1 else player_sequence[1]
     score = 0
     my_king_alive = False
     enemy_king_alive = False

@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from Bots.libs.MoveGenerator import MoveGenerator
+from Bots.LC_libs.MoveGenerator import MoveGenerator
 
 
 class MoveGeneratorTests(unittest.TestCase):

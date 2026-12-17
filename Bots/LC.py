@@ -1,5 +1,5 @@
 from Bots.ChessBotList import register_chess_bot
-from Bots.LC_search import search
+from Bots.LC_libs.LC_search import search
 
 
 def chomeur_bot(player_sequence, board, time_budget, **kwargs):

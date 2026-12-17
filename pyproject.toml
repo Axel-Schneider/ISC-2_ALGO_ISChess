@@ -23,7 +23,7 @@ dev = [
 ]
 
 [tool.setuptools]
-packages = ["Bots", "Bots.libs"]
+packages = ["Bots", "Bots.LC_libs"]
 py-modules = ["test_runner"]
 
 [tool.pyright]

@@ -2,7 +2,18 @@ from . import keys
 from . import StringMethodes as sm
 
 class MoveGenerator:
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+            cls._instance._initialized = False
+
+        return cls._instance
+    
     def __init__(self):
+        if self._initialized:
+            return
         self._generators = {
             keys.PAWN: self.pawn_moves,
             keys.KNIGHT: self.knight_moves,
@@ -11,6 +22,20 @@ class MoveGenerator:
             keys.QUEEN: self.queen_moves,
             keys.KING: self.king_moves,
         }
+
+    def get_board_moves(self, current_player, board) -> dict[tuple[int, int], list[tuple[int, int]]]:
+        # Callers provide the player's color ("w" or "b"), not a piece
+        # value such as "pw".  Extracting a team from it would skip the
+        # first character and fail for a one-character color.
+        team = current_player
+        result = {}
+        
+        for i, row in enumerate(board):
+            for j, cas in enumerate(row):
+                if cas != "" and sm.is_teammate(cas, team):
+                    result[(i, j)] = self.get_moves(current_player, board, j, i)
+
+        return result
 
     def get_moves(self, current_player, board, row: int, col: int) -> list[tuple[int, int]]:
         return self._generators[board[col][row][0]](current_player, board, row, col)
@@ -33,8 +58,6 @@ class MoveGenerator:
                 if sm.is_occupated(target) and not sm.is_teammate(target, current_player):
                     result.append((target_col, next_row))
         return result
-
-
 
     def knight_moves(self, current_player, board, row: int, col: int) -> list[tuple[int, int]]:
         result = []
